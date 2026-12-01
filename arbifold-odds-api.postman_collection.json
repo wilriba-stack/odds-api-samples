@@ -1,0 +1,927 @@
+{
+ "info": {
+  "name": "Arbifold Odds API",
+  "description": "Live odds from Australian and international bookmakers: head to head, lines, totals, player props, same game multi quotes, futures, Australian horse racing, closing prices and results.\n\nDocs: https://arbifold.com/api/docs/\nGet a free key: https://arbifold.com/api/\n\nSet the collection variable `apiKey` to your key.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Catalogue",
+   "item": [
+    {
+     "name": "Sports with upcoming events",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports"
+       ],
+       "query": []
+      },
+      "description": "Free of credits."
+     }
+    },
+    {
+     "name": "Bookmakers and the sports each one currently covers",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/bookmakers",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "bookmakers"
+       ],
+       "query": []
+      },
+      "description": "Free of credits."
+     }
+    },
+    {
+     "name": "Market catalogue",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/markets",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "markets"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "nba",
+         "description": "",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Every market key currently offered, its category, and whether your plan can read it.\nCode against `key`, never `label`. Free of credits."
+     }
+    },
+    {
+     "name": "Your plan, credits and limits this month",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/usage",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "usage"
+       ],
+       "query": []
+      },
+      "description": "Free of credits."
+     }
+    }
+   ]
+  },
+  {
+   "name": "Odds",
+   "item": [
+    {
+     "name": "Upcoming events for a sport",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/events",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "events"
+       ],
+       "query": []
+      },
+      "description": "1 credit. An unknown sport is a `404 unknown_sport` (free)."
+     }
+    },
+    {
+     "name": "Odds for every upcoming event in a sport, or the changes since a cursor",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/odds",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "odds"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "main,player_points",
+         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. Naming a category or key outside your plan is a `403 plan_upgrade_required`; a key we\ndo not know is a `400 unknown_market`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        },
+        {
+         "key": "event_ids",
+         "value": "",
+         "description": "Comma-separated event ids to limit the response to. Applies to a `since` delta as well.",
+         "disabled": true
+        },
+        {
+         "key": "since",
+         "value": "",
+         "description": "A `meta.cursor` from an earlier response. Returns a delta instead of full odds.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Without `since`: every event in the sport with the requested markets.\nWith `since`: only outcomes whose prices changed after that cursor (pass `meta.cursor` from\nyour previous response). Apply each changed outcome's `prices` as a full replacement of that\noutcome. A `410 cursor_expired` means fetch the full odds again.\nFull odds: 1 credit per 10 event-markets, at least 1 (0 when `event_ids` matches nothing). Delta: 1 per 10\nchanged event-markets, 0 when nothing changed. One-bookmaker plans: 1 request per call."
+     }
+    },
+    {
+     "name": "Every market for one event",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/odds",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "odds"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "all",
+         "description": "As for the sport route, but the default is `all` (everything your plan can read).",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Defaults to every market your plan can read. 1 credit per 10 markets, at least 1. `404 unknown_event` once the event has started: its last prices are on /closing."
+     }
+    }
+   ]
+  },
+  {
+   "name": "Same game multis",
+   "item": [
+    {
+     "name": "Outcomes a same-game multi on this event can include (plans with SGM quotes)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/sgm-legs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "sgm-legs"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "",
+         "description": "Comma-separated market keys or categories.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Comma-separated bookmaker keys or names.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Every outcome a multi on the event can include, the bookmakers that hold multi ids for it, and a `ref` you can\nsend as a leg to POST /v1/sgm/price as it is. A book listed can still decline a particular combination. 1 credit.\nErrors: `403 plan_upgrade_required`, `404 unknown_event`, `503 sgm_unavailable`."
+     }
+    },
+    {
+     "name": "Each bookmaker's price for a same-game multi (every plan except Single Free and Single Lite, daily allowance)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sgm/price",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sgm",
+        "price"
+       ],
+       "query": []
+      },
+      "description": "Send 2-6 legs of one pre-match event. A leg is `{market, label, line}` (as /v1/events/{event_id}/odds returns\nit), `{market, outcome, line, player}`, or the string `\"market|label|line\"` (the `ref` from\n/v1/events/{event_id}/sgm-legs). Legs are matched loosely (case, accents, punctuation, word order, a line inside\nthe label, market aliases such as `totals`, player spellings); a leg matched that way returns `legs[].match`. We ask each bookmaker live (1-12 s) and return its own price for the whole multi,\nwith `ratio` = price / product of the legs. 25 credits a quote, 5 when the same multi was asked within the\nlast minute (cached), 0 when no book prices it; no credits on Free, 1 request on a one-bookmaker plan. Live\nquotes per account per UTC day: Free 10, Starter 25, Pro 500, Business 2,500, Single Starter 25, Single Pro 250\n(`/v1/usage` shows `sgm_daily_limit` and `sgm_used_today`). Errors: `400 bad_request` / `bad_legs` (a leg that\nfits several outcomes: `leg` + `candidates`), `403 plan_upgrade_required` (a leg outside the plan's markets),\n`404 unknown_event` / `unknown_leg` (`candidates`, or `markets` when the market is unknown) / `leg_not_offered`, `413 too_large` (a body over 20 KB),\n`429 sgm_daily_limit`, `502 pricer_unavailable` / `pricer_error`, `503 sgm_busy` (free, see `Retry-After`) /\n`sgm_unavailable`. No `304`: every POST is a new quote.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Closing prices, history and results",
+   "item": [
+    {
+     "name": "Closing prices for one event that has started",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/closing",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "closing"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "all",
+         "description": "As for the sport route, but the default is `all` (everything your plan can read).",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "The event's last pre-match prices, in the same shape as its odds, plus `state` (`closed` = it started,\n`removed` = withdrawn before the start) and `closed_at` (when it left the odds). Every plan, within its\nmarket categories. `404 not_started` while the event is still upcoming. Every event since 18 Nov 2026, plus\n~1,470 events 3 Jun - 9 Nov 2026 (MLB, WNBA, AFL, NRL, NHL, NBA, World Cup) and ~1,000 events 8 - 17 Nov 2026\n(19 sports) from our earlier collection.\n1 credit per 10 markets, at least 1."
+     }
+    },
+    {
+     "name": "Closing prices for every event of a sport that started on a day",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/closing",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "closing"
+       ],
+       "query": [
+        {
+         "key": "date",
+         "value": "",
+         "description": "The UTC day the events started, YYYY-MM-DD. Default today.",
+         "disabled": true
+        },
+        {
+         "key": "markets",
+         "value": "main,player_points",
+         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. Naming a category or key outside your plan is a `403 plan_upgrade_required`; a key we\ndo not know is a `400 unknown_market`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        },
+        {
+         "key": "event_ids",
+         "value": "",
+         "description": "Comma-separated event ids to limit the response to.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Events with `state` `closed` whose start time falls on the UTC day `date`. Every plan. 1 credit per 10 event-markets, at least 1: a day with no games still costs 1."
+     }
+    },
+    {
+     "name": "Every recorded price move for one event (Pro, Business and the paid one-bookmaker plans)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/history",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "history"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "main,player_points",
+         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. Naming a category or key outside your plan is a `403 plan_upgrade_required`; a key we\ndo not know is a `400 unknown_market`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        },
+        {
+         "key": "from",
+         "value": "",
+         "description": "Only moves at or after this UTC time (2026-11-27T01:20:00Z, YYYY-MM-DD = its start, or epoch seconds).",
+         "disabled": true
+        },
+        {
+         "key": "to",
+         "value": "",
+         "description": "Only moves at or before this UTC time. Use data.window.next_to to page back.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Per market, outcome and bookmaker, the prices we recorded, oldest first. `at` is the bookmaker's own change\ntime where it gives one, else when we read it; `price: null` means the book stopped pricing the outcome. The\nfirst entry is the first price we saw. Prices here are kept to 3 decimals (/odds and /closing give 4, so a\nprice converted from American odds can differ in the fourth place). Upcoming and started events. Default\nmarkets `main`. Moves are kept\n30 days after the event starts; the 3 Jun - 17 Nov 2026 events are kept permanently. 1 credit per market returned,\nat least 1. `from` / `to` (UTC time `2026-11-27T01:20:00Z`, a date, or epoch seconds) ask for a time window. An answer holds at most 250,000 moves: a larger ask returns the NEWEST moves that fit, with `data.window` = `{from, to, truncated, moves, next_to}`; repeat the call with `to` = `next_to` for the part before. In a windowed answer each series starts with the price in force at the window start (its own, earlier time). `400 bad_time` for an unreadable `from` / `to`; `400 too_large` only over 125,000 outcome-and-bookmaker series (narrow `markets` or `bookmakers`)."
+     }
+    },
+    {
+     "name": "Status, final score, winner and period scores of an event",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/result",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "result"
+       ],
+       "query": []
+      },
+      "description": "Every plan. 1 credit. 404 no_result until the event is final and matched (within a few hours of the finish)."
+     }
+    },
+    {
+     "name": "Results for every event of a sport that started on a UTC day",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/results",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "results"
+       ],
+       "query": [
+        {
+         "key": "date",
+         "value": "",
+         "description": "YYYY-MM-DD (UTC). Default today.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Every plan. 1 credit per 10 events, at least 1; a day with no events returns `[]` and costs 0. A sport results do not cover is a `404 unknown_sport`."
+     }
+    },
+    {
+     "name": "Team and player box scores of a finished event (Pro, Business and Single Pro)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/stats",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "stats"
+       ],
+       "query": []
+      },
+      "description": "The result plus `teams` and `players`, each with `stats` (snake_case keys per sport). 1 credit. `404 no_stats` until the box score is in."
+     }
+    }
+   ]
+  },
+  {
+   "name": "Futures",
+   "item": [
+    {
+     "name": "Sports with futures (outright) markets now",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/futures",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "futures"
+       ],
+       "query": []
+      },
+      "description": "Each sport's market count, when its bookmakers' futures were last read, and which books price them. Free of credits."
+     }
+    },
+    {
+     "name": "Futures (outright) markets for one sport",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/futures",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "futures"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "",
+         "description": "Comma-separated market keys or ids.",
+         "disabled": true
+        },
+        {
+         "key": "section",
+         "value": "",
+         "description": "Comma list of outrights, awards, team_specials, exotics, more.",
+         "disabled": true
+        },
+        {
+         "key": "canonical",
+         "value": "",
+         "description": "true = only markets matched across bookmakers (drops one-book raw: markets).",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Championship, conference and division winners, awards, playoffs, season wins, golf tournament winners and more,\nmatched across bookmakers. We re-read most bookmakers' futures every 10 minutes, a few every 30 to 60;\n`bookmakers.{key}.updated_at` is when we last read that book for the sport. A market a book has not shown for\n90 minutes is dropped for that book.\nEvery plan. 1 credit per 10 markets returned, at least 1; nothing returned costs 0."
+     }
+    }
+   ]
+  },
+  {
+   "name": "Racing",
+   "item": [
+    {
+     "name": "Bookmakers priced for racing now",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/bookmakers",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "bookmakers"
+       ],
+       "query": []
+      },
+      "description": "Racing is on Pro, Business and Single Pro. Free of credits. (A Single Pro key whose bookmaker has no racing gets 403 book_has_no_racing on /v1/racing/races and /v1/racing/races/{race_id}, not here.)"
+     }
+    },
+    {
+     "name": "Upcoming meetings and their races",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/meetings",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "meetings"
+       ],
+       "query": [
+        {
+         "key": "code",
+         "value": "",
+         "description": "One racing code. Default all three.",
+         "disabled": true
+        },
+        {
+         "key": "date",
+         "value": "",
+         "description": "Meeting date, YYYY-MM-DD, Australian Eastern time. Anything else is 400 bad_date.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "1 credit, also when there are no meetings."
+     }
+    },
+    {
+     "name": "Upcoming races with every runner and price",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/races",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "races"
+       ],
+       "query": [
+        {
+         "key": "code",
+         "value": "",
+         "description": "One racing code. Default all three.",
+         "disabled": true
+        },
+        {
+         "key": "within",
+         "value": "30",
+         "description": "Only races starting within this many minutes, 0 to 20160 (14 days); outside that is 400 bad_within.",
+         "disabled": true
+        },
+        {
+         "key": "meeting",
+         "value": "",
+         "description": "One meeting, by its id.",
+         "disabled": true
+        },
+        {
+         "key": "markets",
+         "value": "win,place",
+         "description": "Comma list of `win`, `place`, `top_2` .. `top_8`; or `all` on its own. Default `win,place`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Soonest first. A scratched runner has no prices at any book. Runners are keyed by `number`; prices are sorted best first, one per bookmaker. A race leaves when it is due to jump. 1 credit per 10 race-markets returned; no races costs 0. Fixed odds only; no cursor (poll, and send `If-None-Match`). `400 bad_code` / `bad_within` / `unknown_market` / `unknown_bookmaker` for a bad filter."
+     }
+    },
+    {
+     "name": "One race",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/races/{{race_id}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "races",
+        "{{race_id}}"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "win,place",
+         "description": "Comma list of `win`, `place`, `top_2` .. `top_8`; or `all` on its own. Default `win,place`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "`404 race_not_found` once the race is due to jump. 1 credit."
+     }
+    }
+   ]
+  },
+  {
+   "name": "Other",
+   "item": [
+    {
+     "name": "Race results and tote dividends",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/results",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "results"
+       ],
+       "query": [
+        {
+         "key": "date",
+         "value": "",
+         "description": "The meeting date, YYYY-MM-DD (Australian Eastern). Default today.",
+         "disabled": true
+        },
+        {
+         "key": "code",
+         "value": "",
+         "description": "One racing code. Default all three.",
+         "disabled": true
+        },
+        {
+         "key": "status",
+         "value": "",
+         "description": "",
+         "disabled": true
+        },
+        {
+         "key": "meeting",
+         "value": "",
+         "description": "A meeting id from /v1/racing/meetings.",
+         "disabled": true
+        },
+        {
+         "key": "since",
+         "value": "",
+         "description": "Only results updated after this time (ISO-8601 Z), for polling.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Finishing order and every tote dividend per $1 with its pool size (TAB: win, place, quinella, exacta, duet, trifecta, first four, running and daily doubles, treble, quaddies), for one Australian Eastern day; kept 7 days. A race keeps the id `/v1/racing/races` gave it before the jump. Australian races are the national pool; a New Zealand race also carries `by_tote` (NSW, VIC, QLD) when those totes pay differently. Updated every 2 minutes. 1 credit per 10 races, at least 1."
+     }
+    },
+    {
+     "name": "One race result",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/results/{{race_id}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "results",
+        "{{race_id}}"
+       ],
+       "query": []
+      },
+      "description": "`404 result_not_found` until the tote pays. 1 credit."
+     }
+    },
+    {
+     "name": "Same race multi price",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/srm",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "srm"
+       ],
+       "query": []
+      },
+      "description": "A same race multi priced live by each bookmaker that offers it (TAB today), for an upcoming race from `/v1/racing/races`. A leg is a runner finishing in the top N (`finish` 1 = wins). Racing plans. 10 credits a priced quote, 2 when the same multi was asked in the last 20 seconds (answered from cache), 0 when no bookmaker prices it. Errors name the leg: `runner_not_available`, `finish_not_offered`, `not_offered`, `race_not_found`.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "https://api.arbifold.com"
+  },
+  {
+   "key": "apiKey",
+   "value": "YOUR_API_KEY"
+  },
+  {
+   "key": "event_id",
+   "value": ""
+  },
+  {
+   "key": "race_id",
+   "value": ""
+  }
+ ]
+}
