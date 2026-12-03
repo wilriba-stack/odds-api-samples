@@ -46,7 +46,7 @@ Calls use your plan's credits like any other call.
 ### Claude (claude.ai)
 
 1. Make a key just for Claude at [arbifold.com/api/keys](https://arbifold.com/api/keys/).
-2. On claude.ai open **Customize > Connectors**, press **+** and choose **Add custom connector**.
+2. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Customize > Connectors** on claude.ai), press **+** and choose **Add custom connector**.
 3. Name it Arbifold and paste `https://api.arbifold.com/mcp?api_key=YOUR_KEY` as the server URL.
 4. Press **Continue**. If it asks about authentication, choose **No sign in**.
 5. In a chat press **+ > Connectors** and switch Arbifold on.
