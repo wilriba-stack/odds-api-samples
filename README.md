@@ -43,6 +43,21 @@ There is a hosted MCP server at `https://api.arbifold.com/mcp`, so there is noth
 one game, same game multi prices, futures, racing, results, closing prices, bet grading, bookmaker links and your usage.
 Calls use your plan's credits like any other call.
 
+### Claude (claude.ai)
+
+1. Make a key just for Claude at [arbifold.com/api/keys](https://arbifold.com/api/keys/).
+2. On claude.ai open **Customize > Connectors**, press **+** and choose **Add custom connector**.
+3. Name it Arbifold and paste `https://api.arbifold.com/mcp?api_key=YOUR_KEY` as the server URL.
+4. Press **Continue**. If it asks about authentication, choose **No sign in**.
+5. In a chat press **+ > Connectors** and switch Arbifold on.
+6. Ask: "Best price on each NBA team at an Australian bookie?"
+
+Free Claude accounts can have one custom connector. If your Claude shows a **Request headers** section, use the plain
+address `https://api.arbifold.com/mcp` and put your key there as `X-Api-Key`, which keeps it out of the link. To stop
+using it, remove the connector and revoke the key.
+
+### Other apps and Claude Code
+
 For clients that take a JSON config:
 
 ```json
