@@ -37,6 +37,34 @@ Google Sheets: open Extensions > Apps Script, paste `Code.gs`, put your key in `
 
 Sport keys (`nba`, `nfl`, `afl`, `nrl`, `epl`, `ufc` ...) come from `GET /v1/sports`.
 
+## Use it from an AI assistant (MCP)
+
+There is a hosted MCP server at `https://api.arbifold.com/mcp`, so there is nothing to install. It has 17 tools: odds,
+one game, same game multi prices, futures, racing, results, closing prices, bet grading, bookmaker links and your usage.
+Calls use your plan's credits like any other call.
+
+For clients that take a JSON config:
+
+```json
+{
+  "mcpServers": {
+    "arbifold-odds": {
+      "type": "http",
+      "url": "https://api.arbifold.com/mcp",
+      "headers": { "X-Api-Key": "YOUR_KEY" }
+    }
+  }
+}
+```
+
+Claude Code:
+
+```
+claude mcp add --transport http arbifold-odds https://api.arbifold.com/mcp --header "X-Api-Key: YOUR_KEY"
+```
+
+`Authorization: Bearer YOUR_KEY` works too. Setup notes: [arbifold.com/api/docs/#mcp](https://arbifold.com/api/docs/#mcp)
+
 ## More
 
 - Docs: [arbifold.com/api/docs](https://arbifold.com/api/docs/)
