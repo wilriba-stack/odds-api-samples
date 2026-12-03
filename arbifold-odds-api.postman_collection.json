@@ -782,12 +782,7 @@
       },
       "description": "`404 race_not_found` once the race is due to jump. 1 credit."
      }
-    }
-   ]
-  },
-  {
-   "name": "Other",
-   "item": [
+    },
     {
      "name": "Race results and tote dividends",
      "request": {
@@ -901,6 +896,133 @@
        "mode": "raw",
        "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
       }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Other",
+   "item": [
+    {
+     "name": "Grade bets: won, lost, push or void",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/grade",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "grade"
+       ],
+       "query": []
+      },
+      "description": "Grades bets from the stored result. Write `market`, `label` and `line` exactly as the odds routes named the outcome. Up to 200 bets a call. Every plan; racing bets need a plan with racing. 1 credit per 10 bets graded, rounded up; bets that come back `pending` or `ungraded` cost nothing. `result` is `won`, `lost`, `push`, `void`, `half_won`, `half_lost` or, in racing, `dead_heat`; `stake_won` and `stake_returned` are the parts of the stake paid at the odds and handed back. Only markets we can settle from the score or box score are graded; anything else is `ungraded` with a `reason` (for example `market_not_supported`, `overtime_rules_differ`, `player_no_stat_line`), never a guess. A bookmaker settles by its own rules, so its settlement is the final word.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
+      }
+     }
+    },
+    {
+     "name": "The game's page at each bookmaker",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/links",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "links"
+       ],
+       "query": [
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Comma-separated bookmaker keys.",
+         "disabled": true
+        },
+        {
+         "key": "market",
+         "value": "",
+         "description": "Market key of one outcome, for a bet slip link.",
+         "disabled": true
+        },
+        {
+         "key": "label",
+         "value": "",
+         "description": "The outcome's label.",
+         "disabled": true
+        },
+        {
+         "key": "line",
+         "value": "",
+         "description": "The outcome's line, when the label is on more than one.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Each game's own page at the bookmakers we can link to. Not every bookmaker has one, and an address can stop working when a bookmaker changes its site. 1 credit, every plan. With `market` and `label` (and `line` when the label is on more than one line) as the odds routes name the outcome, `bet_slip` also has a link that opens the bookmaker with that outcome already in the slip, where the bookmaker has one (Unibet now)."
+     }
+    },
+    {
+     "name": "Bookmaker pages for every upcoming game of a sport",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/links",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "links"
+       ],
+       "query": [
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Comma-separated bookmaker keys.",
+         "disabled": true
+        },
+        {
+         "key": "event_ids",
+         "value": "",
+         "description": "Comma-separated event ids.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Each game's own page at the bookmakers we can link to. Not every bookmaker has one, and an address can stop working when a bookmaker changes its site. 1 credit, every plan. Games with no link are left out; an empty answer costs 0."
      }
     }
    ]

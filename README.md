@@ -10,7 +10,8 @@ delayed): [arbifold.com/api](https://arbifold.com/api/).
 |---|---|
 | `best_prices.py` | The best head-to-head price for every upcoming game in a sport, and which bookmaker has it |
 | `next_races.py` | Every Australian race jumping in the next hour, with each runner's best win price (racing plans) |
-| `sgm_quote.py` | Asks every bookmaker for its same game multi price and compares it with the legs multiplied out |
+| `sgm_quote.py` | Asks every bookmaker for its same game multi price (a head-to-head leg with a total Over leg) and compares it with the legs multiplied out |
+| `player_props.py` | NBA player points: prices well above the other Australian bookmakers, with brands that share a price grouped |
 | `best_prices.mjs` | The best prices again, in Node 18+ with no packages |
 | `Code.gs` | Loads the best prices into a Google Sheet |
 
@@ -21,6 +22,7 @@ Python (needs `pip install requests`):
 ```
 ARBIFOLD_API_KEY=your_key python best_prices.py nba
 ARBIFOLD_API_KEY=your_key python next_races.py 60
+ARBIFOLD_API_KEY=your_key python player_props.py
 ARBIFOLD_API_KEY=your_key python sgm_quote.py <event_id>
 ```
 
