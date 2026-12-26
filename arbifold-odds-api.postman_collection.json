@@ -1,7 +1,7 @@
 {
  "info": {
   "name": "Arbifold Odds API",
-  "description": "Live odds from Australian and international bookmakers: head to head, lines, totals, player props, same game multi quotes, futures, Australian horse racing, closing prices and results.\n\nDocs: https://arbifold.com/api/docs/\nGet a free key: https://arbifold.com/api/\n\nSet the collection variable `apiKey` to your key.",
+  "description": "Pre-match and in-play odds from Australian and international bookmakers: head to head, lines, totals, player props, same game multi quotes, futures, Australian horse racing, closing prices and results.\n\nDocs: https://arbifold.com/api/docs/\nGet a free key: https://arbifold.com/api/\n\nSet the collection variable `apiKey` to your key.",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "item": [
@@ -139,7 +139,7 @@
        ],
        "query": []
       },
-      "description": "1 credit. An unknown sport is a `404 unknown_sport` (free)."
+      "description": "1 credit. A sport we cover with no game listed right now (between rounds, off-season) answers an empty list at no cost. An unknown sport is a `404 unknown_sport` (free)."
      }
     },
     {
@@ -187,6 +187,12 @@
          "value": "",
          "description": "A `meta.cursor` from an earlier response. Returns a delta instead of full odds.",
          "disabled": true
+        },
+        {
+         "key": "include_links",
+         "value": "False",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
+         "disabled": true
         }
        ]
       },
@@ -226,10 +232,120 @@
          "value": "tab,sportsbet,bet365",
          "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
          "disabled": true
+        },
+        {
+         "key": "include_links",
+         "value": "False",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
+         "disabled": true
         }
        ]
       },
       "description": "Defaults to every market your plan can read. 1 credit per 10 markets, at least 1. `404 unknown_event` once the event has started: its last prices are on /closing."
+     }
+    },
+    {
+     "name": "In-play odds and live scores",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/live",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "live"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "",
+         "description": "Comma-separated sport keys.",
+         "disabled": true
+        },
+        {
+         "key": "event_id",
+         "value": "",
+         "description": "Comma-separated event ids.",
+         "disabled": true
+        },
+        {
+         "key": "markets",
+         "value": "",
+         "description": "Comma list of h2h, result_match_3w, h2h_3way, spreads, totals.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Live (in-play) prices with the score, period and clock for every game on now, from Unibet, PointsBet, FanDuel and TAB.\nSports: NBA, NCAA basketball, NBL, NHL, NFL, NCAA football, cricket and the main soccer leagues. Whole-game head to head, spread and total. Each bookmaker is re-read every 12 to 20 seconds; one not read for 75 seconds is left out.\nPro, Business and Single Pro. 1 credit per 10 event-markets, at least 1; nothing in play costs 0."
+     }
+    },
+    {
+     "name": "Pick'em lines (Dabble)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/pickem",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "pickem"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "",
+         "description": "Comma-separated sport keys.",
+         "disabled": true
+        },
+        {
+         "key": "event_id",
+         "value": "",
+         "description": "Comma-separated event ids.",
+         "disabled": true
+        },
+        {
+         "key": "player",
+         "value": "",
+         "description": "Part of a player's name.",
+         "disabled": true
+        },
+        {
+         "key": "stat",
+         "value": "",
+         "description": "Comma-separated stats, e.g. Points.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Dabble's Pick'em board for games in the next 4 days: player, stat, line and each side's price and payout factor.\nStarter, Pro, Business, Single Starter and Single Pro. 1 credit per 10 lines; nothing returned costs 0."
      }
     }
    ]
@@ -302,7 +418,7 @@
        ],
        "query": []
       },
-      "description": "Send 2-6 legs of one pre-match event. A leg is `{market, label, line}` (as /v1/events/{event_id}/odds returns\nit), `{market, outcome, line, player}`, or the string `\"market|label|line\"` (the `ref` from\n/v1/events/{event_id}/sgm-legs). Legs are matched loosely (case, accents, punctuation, word order, a line inside\nthe label, market aliases such as `totals`, player spellings); a leg matched that way returns `legs[].match`. We ask each bookmaker live (1-12 s) and return its own price for the whole multi,\nwith `ratio` = price / product of the legs. 25 credits a quote, 5 when the same multi was asked within the\nlast minute (cached), 0 when no book prices it; no credits on Free, 1 request on a one-bookmaker plan. Live\nquotes per account per UTC day: Free 10, Starter 25, Pro 500, Business 2,500, Single Starter 25, Single Pro 250\n(`/v1/usage` shows `sgm_daily_limit` and `sgm_used_today`). Errors: `400 bad_request` / `bad_legs` (a leg that\nfits several outcomes: `leg` + `candidates`), `403 plan_upgrade_required` (a leg outside the plan's markets),\n`404 unknown_event` / `unknown_leg` (`candidates`, or `markets` when the market is unknown) / `leg_not_offered`, `413 too_large` (a body over 20 KB),\n`429 sgm_daily_limit`, `502 pricer_unavailable` / `pricer_error`, `503 sgm_busy` (free, see `Retry-After`) /\n`sgm_unavailable`. No `304`: every POST is a new quote.",
+      "description": "Send 2-6 legs of one pre-match event. A leg is `{market, label, line}` (as /v1/events/{event_id}/odds returns\nit), `{market, outcome, line, player}`, or the string `\"market|label|line\"` (the `ref` from\n/v1/events/{event_id}/sgm-legs). Legs are matched loosely (case, accents, punctuation, word order, a line inside\nthe label, market aliases such as `totals`, player spellings); a leg matched that way returns `legs[].match`. We ask each bookmaker live (1-12 s) and return its own price for the whole multi,\nwith `ratio` = price / product of the legs. 25 credits a quote, 5 when the same multi was asked within the\nlast minute (cached), 0 when no book prices it; no credits on Free, 1 request on a one-bookmaker plan. Live\nquotes per account per UTC day: Free 10, Hobby 15, Starter 25, Pro 500, Business 2,500, Single Starter 25, Single Pro 250\n(`/v1/usage` shows `sgm_daily_limit` and `sgm_used_today`). Errors: `400 bad_request` / `bad_legs` (a leg that\nfits several outcomes: `leg` + `candidates`), `403 plan_upgrade_required` (a leg outside the plan's markets),\n`404 unknown_event` / `unknown_leg` (`candidates`, or `markets` when the market is unknown) / `leg_not_offered`, `413 too_large` (a body over 20 KB),\n`429 sgm_daily_limit`, `502 pricer_unavailable` / `pricer_error`, `503 sgm_busy` (free, see `Retry-After`) /\n`sgm_unavailable`. No `304`: every POST is a new quote.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
@@ -453,6 +569,57 @@
        ]
       },
       "description": "Per market, outcome and bookmaker, the prices we recorded, oldest first. `at` is the bookmaker's own change\ntime where it gives one, else when we read it; `price: null` means the book stopped pricing the outcome. The\nfirst entry is the first price we saw. Prices here are kept to 3 decimals (/odds and /closing give 4, so a\nprice converted from American odds can differ in the fourth place). Upcoming and started events. Default\nmarkets `main`. Moves are kept\n30 days after the event starts; the 3 Jun - 17 Nov 2026 events are kept permanently. 1 credit per market returned,\nat least 1. `from` / `to` (UTC time `2026-11-27T01:20:00Z`, a date, or epoch seconds) ask for a time window. An answer holds at most 250,000 moves: a larger ask returns the NEWEST moves that fit, with `data.window` = `{from, to, truncated, moves, next_to}`; repeat the call with `to` = `next_to` for the part before. In a windowed answer each series starts with the price in force at the window start (its own, earlier time). `400 bad_time` for an unreadable `from` / `to`; `400 too_large` only over 125,000 outcome-and-bookmaker series (narrow `markets` or `bookmakers`)."
+     }
+    },
+    {
+     "name": "Historical snapshot: the whole market at a past time",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/odds-at",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "odds-at"
+       ],
+       "query": [
+        {
+         "key": "at",
+         "value": "",
+         "description": "A UTC time (2026-12-20T01:30:00Z), a date or epoch seconds.",
+         "disabled": true
+        },
+        {
+         "key": "markets",
+         "value": "",
+         "description": "Category or comma-separated market keys. Default main.",
+         "disabled": true
+        },
+        {
+         "key": "event_ids",
+         "value": "",
+         "description": "Comma-separated event ids.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Every upcoming game of the sport with every bookmaker's price as it stood at `at`, for the last 30 days (7 on Single Lite).\nA price is placed at the time the bookmaker changed it, up to about a minute before the API showed it.\nMain markets by default; for alternate or player markets name 1 to 5 games in `event_ids`.\nPro, Business and the paid one-bookmaker plans. Same credits as /odds."
      }
     },
     {
@@ -738,6 +905,12 @@
          "value": "",
          "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
          "disabled": true
+        },
+        {
+         "key": "include_links",
+         "value": "False",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
+         "disabled": true
         }
        ]
       },
@@ -776,6 +949,12 @@
          "key": "bookmakers",
          "value": "",
          "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
+         "disabled": true
+        },
+        {
+         "key": "include_links",
+         "value": "False",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
          "disabled": true
         }
        ]
@@ -891,7 +1070,7 @@
        ],
        "query": []
       },
-      "description": "A same race multi priced live by each bookmaker that offers it (TAB today), for an upcoming race from `/v1/racing/races`. A leg is a runner finishing in the top N (`finish` 1 = wins). Racing plans. 10 credits a priced quote, 2 when the same multi was asked in the last 20 seconds (answered from cache), 0 when no bookmaker prices it. Errors name the leg: `runner_not_available`, `finish_not_offered`, `not_offered`, `race_not_found`.",
+      "description": "A same race multi priced live by each bookmaker we price them at (Ladbrokes, Neds, Betcha, Unibet, PointsBet, Betr, BetRight and NextBet today: 2 to 4 legs, top 1 to top 4; `prices` has one entry per bookmaker that priced it, `refused` the rest), for an upcoming race from `/v1/racing/races`. A leg is a runner finishing in the top N (`finish` 1 = wins). Racing plans. 10 credits a priced quote, 2 when the same multi was asked in the last 20 seconds (answered from cache), 0 when no bookmaker prices it. Errors name the leg: `runner_not_available`, `finish_not_offered`, `not_offered`, `race_not_found`.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
@@ -903,6 +1082,196 @@
   {
    "name": "Other",
    "item": [
+    {
+     "name": "Find a player (NBA, NHL, NFL)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/players",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "players"
+       ],
+       "query": [
+        {
+         "key": "search",
+         "value": "",
+         "description": "Part of a player name.",
+         "disabled": true
+        },
+        {
+         "key": "team",
+         "value": "",
+         "description": "A club's full name.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Players by part of a name or by club, the latest to play first, up to 100. Send search or team. 1 credit; 0 if none. Pro, Business and Single Pro."
+     }
+    },
+    {
+     "name": "A player's game log and averages",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/players/{player_id}/games",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "players",
+        "{player_id}",
+        "games"
+       ],
+       "query": [
+        {
+         "key": "last",
+         "value": "10",
+         "description": "How many games.",
+         "disabled": true
+        },
+        {
+         "key": "opponent",
+         "value": "",
+         "description": "Only games against this club.",
+         "disabled": true
+        },
+        {
+         "key": "season",
+         "value": "",
+         "description": "The year an NBA or NHL season ends, or an NFL season starts.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "NBA, NHL and NFL. Stat keys differ by sport. Values we do not hold are null and averages skip them. 1 credit. Pro, Business and Single Pro."
+     }
+    },
+    {
+     "name": "How often a player has beaten one line",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/sports/nba/players/{player_id}/hit-rate",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "sports",
+        "nba",
+        "players",
+        "{player_id}",
+        "hit-rate"
+       ],
+       "query": [
+        {
+         "key": "stat",
+         "value": "",
+         "description": "For example points, shots_on_goal, receiving_yards. An unknown one is a 400 that lists them.",
+         "disabled": true
+        },
+        {
+         "key": "line",
+         "value": "",
+         "description": "The line, for example 24.5.",
+         "disabled": true
+        },
+        {
+         "key": "side",
+         "value": "over",
+         "description": "Default over.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Any line, priced or not. A result equal to the line is left out. 1 credit. Pro, Business and Single Pro."
+     }
+    },
+    {
+     "name": "Hit rates for every priced player line in a game",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/events/{{event_id}}/hit-rates",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "events",
+        "{{event_id}}",
+        "hit-rates"
+       ],
+       "query": [
+        {
+         "key": "player",
+         "value": "",
+         "description": "One player, by name or player_id.",
+         "disabled": true
+        },
+        {
+         "key": "stat",
+         "value": "",
+         "description": "One stat.",
+         "disabled": true
+        },
+        {
+         "key": "side",
+         "value": "",
+         "description": "One side.",
+         "disabled": true
+        },
+        {
+         "key": "lines",
+         "value": "main",
+         "description": "main = one line per player and stat, the one priced nearest to even.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "NBA, NHL and NFL games that have not started. 1 credit per 10 lines, at least 1; none costs 0. Pro, Business and Single Pro."
+     }
+    },
     {
      "name": "Grade bets: won, lost, push or void",
      "request": {
@@ -983,7 +1352,7 @@
         }
        ]
       },
-      "description": "Each game's own page at the bookmakers we can link to. Not every bookmaker has one, and an address can stop working when a bookmaker changes its site. 1 credit, every plan. With `market` and `label` (and `line` when the label is on more than one line) as the odds routes name the outcome, `bet_slip` also has a link that opens the bookmaker with that outcome already in the slip, where the bookmaker has one (Unibet now)."
+      "description": "Each game's own page at the bookmakers we can link to. Not every bookmaker has one, and an address can stop working when a bookmaker changes its site. 1 credit, every plan. With `market` and `label` (and `line` when the label is on more than one line) as the odds routes name the outcome, `bet_slip` also has a link that opens the bookmaker with that outcome already in the slip, where the bookmaker has one (Sportsbet, TABtouch and Unibet; bet365 for some soccer player markets, mostly shots)."
      }
     },
     {
@@ -1023,6 +1392,95 @@
        ]
       },
       "description": "Each game's own page at the bookmakers we can link to. Not every bookmaker has one, and an address can stop working when a bookmaker changes its site. 1 credit, every plan. Games with no link are left out; an empty answer costs 0."
+     }
+    },
+    {
+     "name": "Bookmakers' current specials",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/promos",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "promos"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "",
+         "description": "Comma-separated sport keys from /v1/sports.",
+         "disabled": true
+        },
+        {
+         "key": "event_id",
+         "value": "",
+         "description": "Comma-separated event ids.",
+         "disabled": true
+        },
+        {
+         "key": "type",
+         "value": "",
+         "description": "Comma-separated types, e.g. bet_boost, sgm_special, chefs_specials, super_dabble.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "tab,sportsbet,bet365",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "The specials a bookmaker has up now, soonest game first, for games starting in the next 4 days.\nDabble: its SGM Specials, Chef's Specials and Super Dabbles on the sports we cover, re-read every 5 minutes.\nbet365: its boosted multis (`bet_boost`) on NBL, NBA and NHL games, usually a few minutes old. NBL games usually\nhave some, NBA games now and then, NHL games rarely.\nRacing specials and multis across games are not included. `read_at` is when we last saw each one, and a game\nthat has started is dropped.\n`was_price` is bet365's own price for the same multi without the boost when we read it; it can move while the\nboosted price stays. Dabble does not publish one, so it is null there: a Dabble special is not a claim that\nthe price was boosted.\n`data.bookmakers` names the books we read specials from. A book that is not in it is not read, which is\nnot the same as having no specials.\nPlans with alternate markets (Starter, Pro, Business, Single Starter, Single Pro). 1 credit per 10 promos\nreturned, at least 1; nothing returned costs 0."
+     }
+    },
+    {
+     "name": "A race's price history",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/races/{{race_id}}/history",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "races",
+        "{{race_id}}",
+        "history"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "win,place",
+         "description": "Comma list of `win`, `place`, `top_2` .. `top_8`; or `all` on its own. Default `win,place`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Every price change we recorded for the race, per market, runner and bookmaker, oldest first; `price: null` = the book stopped pricing it. From the first price we read at each book until the race leaves the list shortly after the jump (`404 race_not_found` after that). Plans with racing. 1 credit per market returned, at least 1."
      }
     }
    ]
