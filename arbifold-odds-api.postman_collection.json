@@ -81,6 +81,18 @@
          "value": "nba",
          "description": "",
          "disabled": true
+        },
+        {
+         "key": "category",
+         "value": "player",
+         "description": "Only markets of this category: `main`, `alternate` or `player`.",
+         "disabled": true
+        },
+        {
+         "key": "search",
+         "value": "shots on goal",
+         "description": "Only markets whose key or label holds every word given (`search=shots on goal`).",
+         "disabled": true
         }
        ]
       },
@@ -137,7 +149,20 @@
         "nba",
         "events"
        ],
-       "query": []
+       "query": [
+        {
+         "key": "commence_from",
+         "value": "2026-12-28T00:00:00Z",
+         "description": "Only events starting at or after this UTC time (`2026-12-28T00:00:00Z`) or day (`2026-12-28`).",
+         "disabled": true
+        },
+        {
+         "key": "commence_to",
+         "value": "",
+         "description": "Only events starting at or before this UTC time or day.",
+         "disabled": true
+        }
+       ]
       },
       "description": "1 credit. A sport we cover with no game listed right now (between rounds, off-season) answers an empty list at no cost. An unknown sport is a `404 unknown_sport` (free)."
      }
@@ -183,6 +208,24 @@
          "disabled": true
         },
         {
+         "key": "region",
+         "value": "au",
+         "description": "Only bookmakers of these regions: `au`, `us`, `intl` (comma-separated; the `region` each bookmaker has in /v1/bookmakers). With `bookmakers` it narrows that list. Not applied to a `since` delta.",
+         "disabled": true
+        },
+        {
+         "key": "commence_from",
+         "value": "2026-12-28T00:00:00Z",
+         "description": "Only events starting at or after this UTC time (`2026-12-28T00:00:00Z`) or day (`2026-12-28`). Not applied to a `since` delta.",
+         "disabled": true
+        },
+        {
+         "key": "commence_to",
+         "value": "",
+         "description": "Only events starting at or before this UTC time or day. Not applied to a `since` delta.",
+         "disabled": true
+        },
+        {
          "key": "since",
          "value": "",
          "description": "A `meta.cursor` from an earlier response. Returns a delta instead of full odds.",
@@ -191,7 +234,7 @@
         {
          "key": "include_links",
          "value": "False",
-         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: none at present (Sportsbet racing prices are paused). Def",
          "disabled": true
         }
        ]
@@ -236,7 +279,13 @@
         {
          "key": "include_links",
          "value": "False",
-         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: none at present (Sportsbet racing prices are paused). Def",
+         "disabled": true
+        },
+        {
+         "key": "region",
+         "value": "au",
+         "description": "Only bookmakers of these regions: `au`, `us`, `intl` (comma-separated; the `region` each bookmaker has in /v1/bookmakers). With `bookmakers` it narrows that list.",
          "disabled": true
         }
        ]
@@ -597,7 +646,7 @@
          "key": "at",
          "value": "",
          "description": "A UTC time (2026-12-20T01:30:00Z), a date or epoch seconds.",
-         "disabled": true
+         "disabled": false
         },
         {
          "key": "markets",
@@ -909,7 +958,7 @@
         {
          "key": "include_links",
          "value": "False",
-         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: none at present (Sportsbet racing prices are paused). Def",
          "disabled": true
         }
        ]
@@ -954,7 +1003,7 @@
         {
          "key": "include_links",
          "value": "False",
-         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: Sportsbet win and place. Default false. No extra credits.",
+         "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: none at present (Sportsbet racing prices are paused). Def",
          "disabled": true
         }
        ]
@@ -1073,7 +1122,7 @@
       "description": "A same race multi priced live by each bookmaker we price them at (Ladbrokes, Neds, Betcha, Unibet, PointsBet, Betr, BetRight and NextBet today: 2 to 4 legs, top 1 to top 4; `prices` has one entry per bookmaker that priced it, `refused` the rest), for an upcoming race from `/v1/racing/races`. A leg is a runner finishing in the top N (`finish` 1 = wins). Racing plans. 10 credits a priced quote, 2 when the same multi was asked in the last 20 seconds (answered from cache), 0 when no bookmaker prices it. Errors name the leg: `runner_not_available`, `finish_not_offered`, `not_offered`, `race_not_found`.",
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
+       "raw": "{\n  \"race_id\": \"{{race_id}}\",\n  \"legs\": [\n    {\n      \"number\": 2,\n      \"finish\": 1\n    },\n    {\n      \"number\": 3,\n      \"finish\": 3\n    }\n  ]\n}"
       }
      }
     }
@@ -1132,7 +1181,7 @@
        }
       ],
       "url": {
-       "raw": "{{baseUrl}}/v1/sports/nba/players/{player_id}/games",
+       "raw": "{{baseUrl}}/v1/sports/nba/players/{{player_id}}/games",
        "host": [
         "{{baseUrl}}"
        ],
@@ -1141,7 +1190,7 @@
         "sports",
         "nba",
         "players",
-        "{player_id}",
+        "{{player_id}}",
         "games"
        ],
        "query": [
@@ -1179,7 +1228,7 @@
        }
       ],
       "url": {
-       "raw": "{{baseUrl}}/v1/sports/nba/players/{player_id}/hit-rate",
+       "raw": "{{baseUrl}}/v1/sports/nba/players/{{player_id}}/hit-rate",
        "host": [
         "{{baseUrl}}"
        ],
@@ -1188,7 +1237,7 @@
         "sports",
         "nba",
         "players",
-        "{player_id}",
+        "{{player_id}}",
         "hit-rate"
        ],
        "query": [
@@ -1196,13 +1245,13 @@
          "key": "stat",
          "value": "",
          "description": "For example points, shots_on_goal, receiving_yards. An unknown one is a 400 that lists them.",
-         "disabled": true
+         "disabled": false
         },
         {
          "key": "line",
          "value": "",
          "description": "The line, for example 24.5.",
-         "disabled": true
+         "disabled": false
         },
         {
          "key": "side",
@@ -1300,7 +1349,7 @@
       "description": "Grades bets from the stored result. Write `market`, `label` and `line` exactly as the odds routes named the outcome. Up to 200 bets a call. Every plan; racing bets need a plan with racing. 1 credit per 10 bets graded, rounded up; bets that come back `pending` or `ungraded` cost nothing. `result` is `won`, `lost`, `push`, `void`, `half_won`, `half_lost` or, in racing, `dead_heat`; `stake_won` and `stake_returned` are the parts of the stake paid at the odds and handed back. Only markets we can settle from the score or box score are graded; anything else is `ungraded` with a `reason` (for example `market_not_supported`, `overtime_rules_differ`, `player_no_stat_line`), never a guess. A bookmaker settles by its own rules, so its settlement is the final word.",
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"event_id\": \"{{event_id}}\",\n  \"legs\": [\n    {\n      \"market\": \"h2h\",\n      \"label\": \"Phoenix Suns\"\n    },\n    {\n      \"market\": \"total_points_ou\",\n      \"label\": \"Over 221.5\",\n      \"line\": 221.5\n    }\n  ]\n}"
+       "raw": "{\n  \"bets\": [\n    {\n      \"id\": \"mine-1\",\n      \"event_id\": \"{{event_id}}\",\n      \"market\": \"h2h\",\n      \"label\": \"Los Angeles Lakers\"\n    },\n    {\n      \"event_id\": \"{{event_id}}\",\n      \"market\": \"player_points\",\n      \"label\": \"LeBron James 24.5\",\n      \"line\": 24.5\n    }\n  ]\n}"
       }
      }
     },
@@ -1501,6 +1550,10 @@
   },
   {
    "key": "race_id",
+   "value": ""
+  },
+  {
+   "key": "player_id",
    "value": ""
   }
  ]
