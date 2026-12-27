@@ -1352,7 +1352,7 @@
         }
        ]
       },
-      "description": "Each game's own page at the bookmakers we can link to. Not every bookmaker has one, and an address can stop working when a bookmaker changes its site. 1 credit, every plan. With `market` and `label` (and `line` when the label is on more than one line) as the odds routes name the outcome, `bet_slip` also has a link that opens the bookmaker with that outcome already in the slip, where the bookmaker has one (Sportsbet, TABtouch and Unibet; bet365 for some soccer player markets, mostly shots)."
+      "description": "Each game's own page at the bookmakers we can link to. Not every bookmaker has one, and an address can stop working when a bookmaker changes its site. 1 credit, every plan. With `market` and `label` (and `line` when the label is on more than one line) as the odds routes name the outcome, `bet_slip` also has a link that opens the bookmaker with that outcome already in the slip, where the bookmaker has one (Sportsbet, TABtouch and Unibet; bet365 on most NBA, NFL, NHL, NBL and soccer outcomes)."
      }
     },
     {
