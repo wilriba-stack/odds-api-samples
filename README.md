@@ -35,7 +35,7 @@ ARBIFOLD_API_KEY=your_key node best_prices.mjs nba
 Google Sheets: open Extensions > Apps Script, paste `Code.gs`, put your key in `API_KEY` and run
 `loadOdds`. Each run costs credits, so keep any timed trigger to every 15 minutes or slower.
 
-Sport keys (`nba`, `nfl`, `afl`, `nrl`, `epl`, `ufc` ...) come from `GET /v1/sports`.
+Sport keys (`nba`, `nfl`, `afl`, `nrl`, `epl`, `ufc` ...) come from `GET /v1/sports`. Soccer games print three prices: home, draw and away. `best_prices.py`, `best_prices.mjs`, `next_races.py` and `sgm_quote.py` print their arguments with `--help`.
 
 ## Use it from an AI assistant (MCP)
 
