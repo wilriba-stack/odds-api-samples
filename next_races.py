@@ -10,6 +10,10 @@ import sys
 import requests
 
 KEY = os.environ.get("ARBIFOLD_API_KEY", "")
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print((__doc__ or "").strip())
+    print("Usage: ARBIFOLD_API_KEY=your_key python " + sys.argv[0] + " [minutes ahead, default 60]")
+    sys.exit(0)
 within = int(sys.argv[1]) if len(sys.argv) > 1 else 60
 r = requests.get("https://api.arbifold.com/v1/racing/races", headers={"X-Api-Key": KEY},
                  params={"within": within}, timeout=30)

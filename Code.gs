@@ -12,7 +12,7 @@ function loadOdds() {
   if (res.getResponseCode() !== 200) throw new Error(res.getContentText().slice(0, 300));
   const rows = [['Game', 'Start (UTC)', 'Team', 'Best price', 'Bookmaker', 'Average', 'Books']];
   JSON.parse(res.getContentText()).data.forEach(function (ev) {
-    (ev.markets || []).filter(function (m) { return m.key === 'h2h'; }).forEach(function (m) {
+    (ev.markets || []).filter(function (m) { return m.key === 'h2h' || m.key === 'result_match_3w'; }).forEach(function (m) {
       m.outcomes.forEach(function (o) {
         if (!o.prices.length) return;
         const avg = o.prices.reduce(function (s, p) { return s + p.price; }, 0) / o.prices.length;

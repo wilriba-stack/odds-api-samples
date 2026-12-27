@@ -12,6 +12,10 @@ import requests
 
 BASE = "https://api.arbifold.com/v1"
 H = {"X-Api-Key": os.environ.get("ARBIFOLD_API_KEY", "")}
+if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    print((__doc__ or "").strip())
+    print("Usage: ARBIFOLD_API_KEY=your_key python " + sys.argv[0] + " EVENT_ID")
+    sys.exit(0)
 event_id = sys.argv[1]
 
 legs = requests.get(f"{BASE}/events/{event_id}/sgm-legs", params={"markets": "main"},

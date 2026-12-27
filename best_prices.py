@@ -27,7 +27,7 @@ def main(sport):
     for ev in events:
         print(f"\n{ev['home']} v {ev['away']}  ({ev['commence_time']})")
         for m in ev.get("markets", []):
-            if m["key"] != "h2h":
+            if m["key"] not in ("h2h", "result_match_3w"):  # soccer: home / draw / away
                 continue
             for o in m["outcomes"]:
                 if not o["prices"]:
@@ -39,4 +39,8 @@ def main(sport):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print((__doc__ or "").strip())
+        print("Usage: ARBIFOLD_API_KEY=your_key python " + sys.argv[0] + " [sport, e.g. nba]")
+        sys.exit(0)
     main(sys.argv[1] if len(sys.argv) > 1 else "nba")
