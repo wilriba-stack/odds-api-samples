@@ -122,6 +122,38 @@
       },
       "description": "Free of credits."
      }
+    },
+    {
+     "name": "Your account's credits, requests and data by day",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/usage/daily",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "usage",
+        "daily"
+       ],
+       "query": [
+        {
+         "key": "days",
+         "value": "30",
+         "description": "How many days back, today included.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Free of credits. One row per UTC day, oldest first, today last; a day with no call is a row of zeros. Every key of the account together, REST and stream. Days are counted from 28 Dec 2026; a charge shows within about 10 seconds."
+     }
     }
    ]
   },
@@ -161,10 +193,16 @@
          "value": "",
          "description": "Only events starting at or before this UTC time or day.",
          "disabled": true
+        },
+        {
+         "key": "team",
+         "value": "lakers",
+         "description": "Only games whose home or away name contains this text, any case (`team=lakers`). A comma list matches any of them (at most 10). Nothing matching answers an empty list at no cost.",
+         "disabled": true
         }
        ]
       },
-      "description": "1 credit. A sport we cover with no game listed right now (between rounds, off-season) answers an empty list at no cost. An unknown sport is a `404 unknown_sport` (free)."
+      "description": "1 credit. A sport we cover with no game listed right now (between rounds, off-season) answers an empty list at no cost. An unknown sport is a `404 unknown_sport` (free). Several sports in one call: a comma list in the path (`/v1/sports/nba,nfl/events`, at most 10), still 1 credit."
      }
     },
     {
@@ -192,13 +230,13 @@
         {
          "key": "markets",
          "value": "main,player_points",
-         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. Naming a category or key outside your plan is a `403 plan_upgrade_required`; a key we\ndo not know is a `400 unknown_market`.",
+         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. A category or key outside your plan is left out and named in `meta.warnings` (code\n`plan_upgrade_required`) when the list also names one your plan has, and a `403 plan_upgrade_required`\non its ow",
          "disabled": true
         },
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         },
         {
@@ -210,19 +248,19 @@
         {
          "key": "region",
          "value": "au",
-         "description": "Only bookmakers of these regions: `au`, `us`, `intl` (comma-separated; the `region` each bookmaker has in /v1/bookmakers). With `bookmakers` it narrows that list. Not applied to a `since` delta.",
+         "description": "Only bookmakers of these regions: `au`, `us`, `intl` (comma-separated; the `region` each bookmaker has in /v1/bookmakers). With `bookmakers` it narrows that list. Applies to a `since` delta as well.",
          "disabled": true
         },
         {
          "key": "commence_from",
          "value": "2026-12-28T00:00:00Z",
-         "description": "Only events starting at or after this UTC time (`2026-12-28T00:00:00Z`) or day (`2026-12-28`). Not applied to a `since` delta.",
+         "description": "Only events starting at or after this UTC time (`2026-12-28T00:00:00Z`) or day (`2026-12-28`). Applies to a `since` delta as well.",
          "disabled": true
         },
         {
          "key": "commence_to",
          "value": "",
-         "description": "Only events starting at or before this UTC time or day. Not applied to a `since` delta.",
+         "description": "Only events starting at or before this UTC time or day. Applies to a `since` delta as well.",
          "disabled": true
         },
         {
@@ -236,10 +274,34 @@
          "value": "False",
          "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: none at present (Sportsbet racing prices are paused). Def",
          "disabled": true
+        },
+        {
+         "key": "odds_format",
+         "value": "decimal",
+         "description": "`american` adds `american` beside every decimal `price`, and inside `fair`: whole American odds, e.g. 150 for 2.50 and -200 for 1.50. The decimal price stays. Default `decimal`. `oddsFormat` is accepted as another spelling. Not with `since`. No extra credits.",
+         "disabled": true
+        },
+        {
+         "key": "include_main_line",
+         "value": "False",
+         "description": "true adds `main_line: true` to the outcome whose line is priced nearest to even, for each market and each player or team in it: both sides of that line (Over and Under 221.5, or -11.5 with +11.5). Judged on our fair chance, else the best price, across every bookmaker, so a `bookmakers` filter does n",
+         "disabled": true
+        },
+        {
+         "key": "include_player_ids",
+         "value": "False",
+         "description": "true adds `player_id` to outcomes that have a `player`: the id the player stats routes take (/v1/sports/{sport}/players/{id}/games). NBA, NHL and NFL. Left out where the name cannot be placed on one player (two-player bets, team defences). Other sports carry none and `meta.warnings` says so. Default",
+         "disabled": true
+        },
+        {
+         "key": "team",
+         "value": "lakers",
+         "description": "Only games whose home or away name contains this text, any case (`team=lakers`). A comma list matches any of them (at most 10). Nothing matching answers an empty list at no cost.",
+         "disabled": true
         }
        ]
       },
-      "description": "Without `since`: every event in the sport with the requested markets.\nWith `since`: only outcomes whose prices changed after that cursor (pass `meta.cursor` from\nyour previous response). Apply each changed outcome's `prices` as a full replacement of that\noutcome. A `410 cursor_expired` means fetch the full odds again.\nFull odds: 1 credit per 10 event-markets, at least 1 (0 when `event_ids` matches nothing). Delta: 1 per 10\nchanged event-markets, 0 when nothing changed. One-bookmaker plans: 1 request per call."
+      "description": "Without `since`: every event in the sport with the requested markets.\nWith `since`: only outcomes whose prices changed after that cursor (pass `meta.cursor` from\nyour previous response). Apply each changed outcome's `prices` as a full replacement of that\noutcome. A `410 cursor_expired` means fetch the full odds again.\nFull odds: 1 credit per 10 event-markets, at least 1 (0 when `event_ids` matches nothing). Delta: 1 per 10\nchanged event-markets, 0 when nothing changed. One-bookmaker plans: 1 request per call.\nSeveral sports in one call: put a comma list in the path (`/v1/sports/nba,nfl,nhl/odds`, at most 10). The answer holds the sports in the order asked and credits are counted over the whole answer. A list does not take `since`, and one whose answer would pass 60 MB is a `400 too_large`."
      }
     },
     {
@@ -273,13 +335,31 @@
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         },
         {
          "key": "include_links",
          "value": "False",
          "description": "true adds `deep_link` to each price that has one: a link that opens the bookmaker with that bet already in its bet slip. Sports: Sportsbet, TABtouch and Unibet on almost every outcome, bet365 on many NBA, NFL, NHL and soccer outcomes. Racing: none at present (Sportsbet racing prices are paused). Def",
+         "disabled": true
+        },
+        {
+         "key": "odds_format",
+         "value": "decimal",
+         "description": "`american` adds `american` beside every decimal `price`, and inside `fair`: whole American odds, e.g. 150 for 2.50 and -200 for 1.50. The decimal price stays. Default `decimal`. `oddsFormat` is accepted as another spelling. Not with `since`. No extra credits.",
+         "disabled": true
+        },
+        {
+         "key": "include_main_line",
+         "value": "False",
+         "description": "true adds `main_line: true` to the outcome whose line is priced nearest to even, for each market and each player or team in it: both sides of that line (Over and Under 221.5, or -11.5 with +11.5). Judged on our fair chance, else the best price, across every bookmaker, so a `bookmakers` filter does n",
+         "disabled": true
+        },
+        {
+         "key": "include_player_ids",
+         "value": "False",
+         "description": "true adds `player_id` to outcomes that have a `player`: the id the player stats routes take (/v1/sports/{sport}/players/{id}/games). NBA, NHL and NFL. Left out where the name cannot be placed on one player (two-player bets, team defences). Other sports carry none and `meta.warnings` says so. Default",
          "disabled": true
         },
         {
@@ -334,12 +414,61 @@
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         }
        ]
       },
-      "description": "Live (in-play) prices with the score, period and clock for every game on now, from Unibet, PointsBet, FanDuel and TAB.\nSports: NBA, NCAA basketball, NBL, NHL, NFL, NCAA football, cricket and the main soccer leagues. Whole-game head to head, spread and total. Each bookmaker is re-read every 12 to 20 seconds; one not read for 75 seconds is left out.\nPro, Business and Single Pro. 1 credit per 10 event-markets, at least 1; nothing in play costs 0."
+      "description": "Live (in-play) prices with the score, period and clock for every game on now, from Unibet, PointsBet, FanDuel, TAB, DraftKings, bwin, Hard Rock, Kalshi and Polymarket. Kalshi and Polymarket prices are before the venue's fee and carry fees_not_included: true.\nSports: NBA, NCAA basketball, NBL, NHL, NFL, NCAA football, cricket and the main soccer leagues. Whole-game head to head, spread and total. Each bookmaker is re-read every 12 to 20 seconds; one not read for 75 seconds is left out.\nPro, Business and Single Pro. 1 credit per 10 event-markets, at least 1; nothing in play costs 0."
+     }
+    },
+    {
+     "name": "Live and final scores",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/scores",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "scores"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "",
+         "description": "Comma-separated sport keys. Without it, every sport.",
+         "disabled": true
+        },
+        {
+         "key": "event_ids",
+         "value": "",
+         "description": "Comma-separated event ids, up to 200.",
+         "disabled": true
+        },
+        {
+         "key": "status",
+         "value": "",
+         "description": "Comma list of live, final, postponed, cancelled.",
+         "disabled": true
+        },
+        {
+         "key": "days_from",
+         "value": "1",
+         "description": "How far back finished games go, by start time. Games in play are always listed.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Games being played now and games of the last 1 to 3 days, with score, period and clock and no prices.\nA live score comes from the bookmakers read in play (see /v1/live), re-read every 12 to 20 seconds; a game none of them is trading in play is not listed until its result arrives. Final scores are the ones on /v1/events/{id}/result. Cricket in play carries the score of our results source (about every 20 minutes) or scores: null.\nEvery plan, with no price delay. 1 credit per 10 games, at least 1; nothing to return costs 0."
      }
     },
     {
@@ -389,12 +518,110 @@
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         }
        ]
       },
       "description": "Dabble's Pick'em board for games in the next 4 days: player, stat, line and each side's price and payout factor.\nStarter, Pro, Business, Single Starter and Single Pro. 1 credit per 10 lines; nothing returned costs 0."
+     }
+    },
+    {
+     "name": "Injuries",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/injuries",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "injuries"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "",
+         "description": "Comma-separated: nba, nhl, nfl, mlb, wnba. Default: all.",
+         "disabled": true
+        },
+        {
+         "key": "event_id",
+         "value": "",
+         "description": "Only players whose team's next game is one of these event ids.",
+         "disabled": true
+        },
+        {
+         "key": "team",
+         "value": "",
+         "description": "Part of a team name, any case.",
+         "disabled": true
+        },
+        {
+         "key": "player",
+         "value": "",
+         "description": "Part of a player name, any case.",
+         "disabled": true
+        },
+        {
+         "key": "status",
+         "value": "",
+         "description": "Comma-separated statuses: out, injured_reserve, day_to_day, questionable, doubtful, probable, suspended.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Who is out or in doubt in the NBA, NHL, NFL, MLB and WNBA, with each team's next game on our board. Re-read every five minutes.\nA league with no game within nine days is out of season: it is named in meta.sports_idle and has no rows. Players left out for a reason other than injury or suspension are not listed.\nPro, Business and Single Pro. 1 credit per 25 players; nothing found costs 0."
+     }
+    },
+    {
+     "name": "Confirmed soccer lineups",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/lineups",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "lineups"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "",
+         "description": "Comma-separated soccer sport keys. Default: all.",
+         "disabled": true
+        },
+        {
+         "key": "event_id",
+         "value": "",
+         "description": "Comma-separated event ids.",
+         "disabled": true
+        },
+        {
+         "key": "team",
+         "value": "",
+         "description": "Part of either team's name, any case.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Starting elevens and benches once both teams have named a full eleven, usually about an hour before kick-off; kept for three hours after the start. Nothing is predicted.\nPro, Business and Single Pro. 1 credit per game; none listed costs 0."
      }
     }
    ]
@@ -510,7 +737,7 @@
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         }
        ]
@@ -519,7 +746,7 @@
      }
     },
     {
-     "name": "Closing prices for every event of a sport that started on a day",
+     "name": "Closing prices for every event of a sport that started on a day or a range of days",
      "request": {
       "method": "GET",
       "header": [
@@ -547,26 +774,50 @@
          "disabled": true
         },
         {
+         "key": "from",
+         "value": "",
+         "description": "First UTC day of a range, YYYY-MM-DD, used with `to` in place of `date`.",
+         "disabled": true
+        },
+        {
+         "key": "to",
+         "value": "",
+         "description": "Last UTC day of the range (inclusive). At most 31 days after `from`; left out, the range runs to today or 31 days, whichever is sooner.",
+         "disabled": true
+        },
+        {
          "key": "markets",
          "value": "main,player_points",
-         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. Naming a category or key outside your plan is a `403 plan_upgrade_required`; a key we\ndo not know is a `400 unknown_market`.",
+         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. A category or key outside your plan is left out and named in `meta.warnings` (code\n`plan_upgrade_required`) when the list also names one your plan has, and a `403 plan_upgrade_required`\non its ow",
          "disabled": true
         },
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         },
         {
          "key": "event_ids",
          "value": "",
-         "description": "Comma-separated event ids to limit the response to.",
+         "description": "Comma-separated event ids to limit the response to. Sent with no `date` / `from`, the answer is those games whatever day they started (at most 100 ids), paged like a range.",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "100",
+         "description": "A range or an `event_ids` answer is paged: at most this many games a page (default 100, at most 500). A page also ends once it holds 5,000 event-markets or 400,000 prices (about 40 MB).",
+         "disabled": true
+        },
+        {
+         "key": "after",
+         "value": "",
+         "description": "The `meta.next_after` of the page before. Keep the other parameters the same.",
          "disabled": true
         }
        ]
       },
-      "description": "Events with `state` `closed` whose start time falls on the UTC day `date`. Every plan. 1 credit per 10 event-markets, at least 1: a day with no games still costs 1."
+      "description": "Events with `state` `closed` whose start time falls on the UTC day `date`, or on the days `from` to `to` (at most 31), or the games named in `event_ids`. Every plan. 1 credit per 10 event-markets, at least 1: a day with no games still costs 1. A range is paged: while `meta.next_after` is present, ask again with `after` set to it. Errors: `400 bad_range` (`from` after `to`, over 31 days, `to` without `from`), `400 bad_param` (`date` together with `from`, a bad `limit` or `after`, over 100 ids)."
      }
     },
     {
@@ -594,13 +845,13 @@
         {
          "key": "markets",
          "value": "main,player_points",
-         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. Naming a category or key outside your plan is a `403 plan_upgrade_required`; a key we\ndo not know is a `400 unknown_market`.",
+         "description": "Comma-separated market keys and/or categories (`main`, `alternate`, `player`), or `all`.\nDefault `main`. A category or key outside your plan is left out and named in `meta.warnings` (code\n`plan_upgrade_required`) when the list also names one your plan has, and a `403 plan_upgrade_required`\non its ow",
          "disabled": true
         },
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         },
         {
@@ -663,7 +914,7 @@
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         }
        ]
@@ -724,10 +975,28 @@
          "value": "",
          "description": "YYYY-MM-DD (UTC). Default today.",
          "disabled": true
+        },
+        {
+         "key": "from",
+         "value": "",
+         "description": "First UTC day of a range, YYYY-MM-DD, used with `to` in place of `date`.",
+         "disabled": true
+        },
+        {
+         "key": "to",
+         "value": "",
+         "description": "Last UTC day of the range (inclusive). At most 31 days after `from`; left out, the range runs to today or 31 days, whichever is sooner.",
+         "disabled": true
+        },
+        {
+         "key": "event_ids",
+         "value": "",
+         "description": "Comma-separated event ids (at most 100). With no `date` / `from`: the results of those games whatever day they started.",
+         "disabled": true
         }
        ]
       },
-      "description": "Every plan. 1 credit per 10 events, at least 1; a day with no events returns `[]` and costs 0. A sport results do not cover is a `404 unknown_sport`."
+      "description": "Every plan. 1 credit per 10 events, at least 1; a day with no events returns `[]` and costs 0. A sport results do not cover is a `404 unknown_sport`. `from` and `to` (at most 31 days) or `event_ids` (at most 100) answer several days or named games in one call."
      }
     },
     {
@@ -754,6 +1023,71 @@
        "query": []
       },
       "description": "The result plus `teams` and `players`, each with `stats` (snake_case keys per sport). 1 credit. `404 no_stats` until the box score is in."
+     }
+    },
+    {
+     "name": "Monthly files of price moves older than 30 days",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/archive/moves",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "archive",
+        "moves"
+       ],
+       "query": [
+        {
+         "key": "sport",
+         "value": "",
+         "description": "One sport key.",
+         "disabled": true
+        },
+        {
+         "key": "month",
+         "value": "",
+         "description": "YYYY-MM.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Free of credits, every plan. One gzipped CSV per sport and month (the month the event started in, UTC), holding every price move of every bookmaker for the events archived so far. Files start with events from 17 November 2026. A month's file grows each day until about 30 days after the month ends; `complete` says when it has stopped. Columns: event_id, sport, commence_time, home, away, market, outcome, line, bookmaker, at, price (decimal odds; empty = the bookmaker stopped pricing the outcome)."
+     }
+    },
+    {
+     "name": "A one-hour download address for one monthly file",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/archive/moves/nba/{month}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "archive",
+        "moves",
+        "nba",
+        "{month}"
+       ],
+       "query": []
+      },
+      "description": "Pro and Business. 1 credit per 10,000 rows of the file (`credits` in the list), charged once: asking again within a day for the same version of the file is free. `url` needs no key, lasts until `expires_at`, and takes Range requests, so a broken download can be resumed. Check the file against `sha256`."
      }
     }
    ]
@@ -810,7 +1144,7 @@
         {
          "key": "markets",
          "value": "",
-         "description": "Comma-separated market keys or ids.",
+         "description": "Comma-separated market keys or ids. Common other names are read as ours (`premiership` = `winner`, `top4` = `top_4`, `minor_premiers` = `minor_prem`, `brownlow_medal` = `brownlow`); a key without its `:` part matches every market of that family (`conference_winner`). A market nothing prices right no",
          "disabled": true
         },
         {
@@ -828,7 +1162,7 @@
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         }
        ]
@@ -1008,7 +1342,7 @@
         }
        ]
       },
-      "description": "`404 race_not_found` once the race is due to jump. 1 credit."
+      "description": "`404 race_not_found` once the race is due to jump; its last prices are then on /closing. 1 credit."
      }
     },
     {
@@ -1057,6 +1391,18 @@
          "disabled": true
         },
         {
+         "key": "venue",
+         "value": "",
+         "description": "Part of a venue name, any case (`randwick`).",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "",
+         "description": "Only the latest N races by start time. `meta.races_total` then says how many matched. You pay for the races returned.",
+         "disabled": true
+        },
+        {
          "key": "since",
          "value": "",
          "description": "Only results updated after this time (ISO-8601 Z), for polling.",
@@ -1091,6 +1437,86 @@
        "query": []
       },
       "description": "`404 result_not_found` until the tote pays. 1 credit."
+     }
+    },
+    {
+     "name": "A race's closing prices",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/races/{{race_id}}/closing",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "races",
+        "{{race_id}}",
+        "closing"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "win,place",
+         "description": "Comma list of `win`, `place`, `top_2` .. `top_8`; or `all` on its own. Default `win,place`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Each bookmaker's last price before it closed the race, in the shape of a race, for 7 days after the race. Ready about two minutes after the last bookmaker closes it (`404 race_not_found` until then, and for races that closed before 28 December 2026). A race that jumps late keeps moving after its advertised start, so these are the prices at the jump, not at `start_time`. `closed_at` is when we last saw the race open at any bookmaker; each entry of `bookmakers` has `closed`, when we last saw it open there. A bookmaker that stopped pricing the race more than two minutes before the advertised start is left out and named in `left_early`. Plans with racing. 1 credit per 10 markets, at least 1. Race ids come from /v1/racing/races before the jump or /v1/racing/results after it."
+     }
+    },
+    {
+     "name": "A race's price history",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{apiKey}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/racing/races/{{race_id}}/history",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "racing",
+        "races",
+        "{{race_id}}",
+        "history"
+       ],
+       "query": [
+        {
+         "key": "markets",
+         "value": "win,place",
+         "description": "Comma list of `win`, `place`, `top_2` .. `top_8`; or `all` on its own. Default `win,place`.",
+         "disabled": true
+        },
+        {
+         "key": "bookmakers",
+         "value": "",
+         "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
+         "disabled": true
+        }
+       ]
+      },
+      "description": "Every price change we recorded for the race, per market, runner and bookmaker, oldest first; `price: null` = the book stopped pricing it. From the first price we read at each book, and for 7 days after the race (races that closed after 28 December 2026; before that, only until the race left the list). Plans with racing. 1 credit per market returned, at least 1."
      }
     },
     {
@@ -1313,7 +1739,7 @@
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         }
        ]
@@ -1346,10 +1772,10 @@
        ],
        "query": []
       },
-      "description": "Grades bets from the stored result. Write `market`, `label` and `line` exactly as the odds routes named the outcome. Up to 200 bets a call. Every plan; racing bets need a plan with racing. 1 credit per 10 bets graded, rounded up; bets that come back `pending` or `ungraded` cost nothing. `result` is `won`, `lost`, `push`, `void`, `half_won`, `half_lost` or, in racing, `dead_heat`; `stake_won` and `stake_returned` are the parts of the stake paid at the odds and handed back. Only markets we can settle from the score or box score are graded; anything else is `ungraded` with a `reason` (for example `market_not_supported`, `overtime_rules_differ`, `player_no_stat_line`), never a guess. A bookmaker settles by its own rules, so its settlement is the final word.",
+      "description": "Grades bets from the stored result. Write `market`, `label` and `line` exactly as the odds routes named the outcome. Up to 200 bets a call. Every plan; racing bets need a plan with racing. 1 credit per 10 bets graded, rounded up; bets that come back `pending` or `ungraded` cost nothing. `result` is `won`, `lost`, `push`, `void`, `half_won`, `half_lost` or, in racing, `dead_heat`; `stake_won` and `stake_returned` are the parts of the stake paid at the odds and handed back. Only markets we can settle from the score or box score are graded; anything else is `ungraded` with a `reason` (for example `market_not_supported`, `overtime_rules_differ`, `player_no_stat_line`), never a guess. A bookmaker settles by its own rules, so its settlement is the final word. Closing line value. Send `price` (the decimal price the bet was struck at) and, if you like, `bookmaker` on a game bet, and the bet comes back with `closing`. It holds that bookmaker's closing price for the outcome (`price`), the best closing price of every bookmaker (`best_price`, `best_bookmaker`), our fair price at the close (`fair_price`), `clv_pct` (how far your price is above or below the bookmaker's closing price, in percent, or the best closing price when no bookmaker is named or it had none, and `clv_basis` says which) and `clv_fair_pct` (the same against the fair price). It is answered from the moment the game starts, before there is a result, and a bet answered with a closing price counts toward the credits whether or not it is graded yet. Closing prices are read for at most 50 different games a call and not for racing. When there is nothing to give, `closing` holds only a `reason` (`not_started`, `unknown_event`, `market_not_in_closing`, `outcome_not_in_closing`, `line_needed`, `outcome_ambiguous`, `no_closing_prices`, `plan_has_no_alternate` and the like, `bad_price`, `bad_line`, `racing_not_supported`, `too_many_games`). One-bookmaker plans read their own bookmaker's closing prices only.",
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"bets\": [\n    {\n      \"id\": \"mine-1\",\n      \"event_id\": \"{{event_id}}\",\n      \"market\": \"h2h\",\n      \"label\": \"Los Angeles Lakers\"\n    },\n    {\n      \"event_id\": \"{{event_id}}\",\n      \"market\": \"player_points\",\n      \"label\": \"LeBron James 24.5\",\n      \"line\": 24.5\n    }\n  ]\n}"
+       "raw": "{\n  \"bets\": [\n    {\n      \"id\": \"mine-1\",\n      \"event_id\": \"{{event_id}}\",\n      \"market\": \"h2h\",\n      \"label\": \"Los Angeles Lakers\"\n    },\n    {\n      \"event_id\": \"{{event_id}}\",\n      \"market\": \"player_points\",\n      \"label\": \"LeBron James 24.5\",\n      \"line\": 24.5\n    },\n    {\n      \"event_id\": \"{{event_id}}\",\n      \"market\": \"h2h\",\n      \"label\": \"Los Angeles Lakers\",\n      \"price\": 2.1,\n      \"bookmaker\": \"sportsbet\"\n    }\n  ]\n}"
       }
      }
     },
@@ -1478,58 +1904,18 @@
         {
          "key": "type",
          "value": "",
-         "description": "Comma-separated types, e.g. bet_boost, sgm_special, chefs_specials, super_dabble.",
+         "description": "Comma-separated types, e.g. bet_boost, sgm_special, chefs_specials, super_dabble. Types are the bookmakers' own labels: one with nothing up now is an empty list, and `meta.warnings` lists the types up now.",
          "disabled": true
         },
         {
          "key": "bookmakers",
          "value": "tab,sportsbet,bet365",
-         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is a `400 unknown_bookmaker`.",
+         "description": "Bookmaker keys from `/v1/bookmakers` or their names, any case; comma list or repeated. Default every book. A bookmaker we do not know is left out and named in `meta.warnings` when another asked bookmaker is known, and a `400 unknown_bookmaker` when none is.",
          "disabled": true
         }
        ]
       },
       "description": "The specials a bookmaker has up now, soonest game first, for games starting in the next 4 days.\nDabble: its SGM Specials, Chef's Specials and Super Dabbles on the sports we cover, re-read every 5 minutes.\nbet365: its boosted multis (`bet_boost`) on NBL, NBA and NHL games, usually a few minutes old. NBL games usually\nhave some, NBA games now and then, NHL games rarely.\nRacing specials and multis across games are not included. `read_at` is when we last saw each one, and a game\nthat has started is dropped.\n`was_price` is bet365's own price for the same multi without the boost when we read it; it can move while the\nboosted price stays. Dabble does not publish one, so it is null there: a Dabble special is not a claim that\nthe price was boosted.\n`data.bookmakers` names the books we read specials from. A book that is not in it is not read, which is\nnot the same as having no specials.\nPlans with alternate markets (Starter, Pro, Business, Single Starter, Single Pro). 1 credit per 10 promos\nreturned, at least 1; nothing returned costs 0."
-     }
-    },
-    {
-     "name": "A race's price history",
-     "request": {
-      "method": "GET",
-      "header": [
-       {
-        "key": "X-Api-Key",
-        "value": "{{apiKey}}"
-       }
-      ],
-      "url": {
-       "raw": "{{baseUrl}}/v1/racing/races/{{race_id}}/history",
-       "host": [
-        "{{baseUrl}}"
-       ],
-       "path": [
-        "v1",
-        "racing",
-        "races",
-        "{{race_id}}",
-        "history"
-       ],
-       "query": [
-        {
-         "key": "markets",
-         "value": "win,place",
-         "description": "Comma list of `win`, `place`, `top_2` .. `top_8`; or `all` on its own. Default `win,place`.",
-         "disabled": true
-        },
-        {
-         "key": "bookmakers",
-         "value": "",
-         "description": "Keys or names from /v1/racing/bookmakers, comma list. Default every book.",
-         "disabled": true
-        }
-       ]
-      },
-      "description": "Every price change we recorded for the race, per market, runner and bookmaker, oldest first; `price: null` = the book stopped pricing it. From the first price we read at each book until the race leaves the list shortly after the jump (`404 race_not_found` after that). Plans with racing. 1 credit per market returned, at least 1."
      }
     }
    ]

@@ -39,8 +39,9 @@ Sport keys (`nba`, `nfl`, `afl`, `nrl`, `epl`, `ufc` ...) come from `GET /v1/spo
 
 ## Use it from an AI assistant (MCP)
 
-There is a hosted MCP server at `https://api.arbifold.com/mcp`, so there is nothing to install. It has 27 tools: odds,
-one game, in-play odds, pick'em lines, promos, same game multi prices, futures, racing, player form and hit rates,
+There is a hosted MCP server at `https://api.arbifold.com/mcp`, so there is nothing to install. It has 29 tools: odds,
+one game, in-play odds, pick'em lines, promos, injuries, confirmed soccer lineups, same game multi
+prices, futures, racing, player form and hit rates,
 results, closing prices, odds at a past time, bet grading, bookmaker links and your usage.
 Calls use your plan's credits like any other call.
 
